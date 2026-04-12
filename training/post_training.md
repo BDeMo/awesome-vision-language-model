@@ -193,7 +193,56 @@ The Pearson r between VL-GenRM scores and MMMU-Pro (Best-of-N) is > 0.9, indicat
 | VL-RewardBench | CVPR 2025 | VL reward model evaluation, reveals quality issues |
 | Critic-V | CVPR 2025 | VLM critic providing fine-grained feedback |
 | The Synergy Dilemma | 2025 | Synergy and conflict between Long-CoT SFT and RL |
+| DAPO | 2503.14476 | Decoupled alignment, separating helpfulness and safety objectives |
+| PRIME | 2412.12368 | Implicit process rewards without explicit PRM training |
+| Self-Play Preference Optimization (SPPO) | 2405.00675 | Self-play framework for iterative preference generation |
+| Dr. GRPO | 2503.02832 | Dynamic reward baselines improving upon GRPO |
 
 ---
 
-*Sources: arXiv:2411.10442, arXiv:2511.18437, yaotingwangofficial/Awesome-MCoT, VL-RewardBench*
+## 9. DAPO and Next-Generation RL Algorithms
+
+Beyond GRPO, several next-generation RL algorithms have emerged to address its limitations in alignment precision, reward design, and baseline estimation.
+
+### DAPO (Decoupled Alignment through Preference Optimization)
+
+DAPO (arXiv:2503.14476) decouples alignment objectives into independent components -- helpfulness (有用性) and safety (安全性) -- enabling more precise optimization. Unlike standard RLHF/DPO which conflates multiple objectives into a single reward signal, DAPO trains separate preference heads and combines them via a controllable weighting scheme. This avoids the common failure mode where safety optimization degrades helpfulness or vice versa.
+
+### PRIME (Process Reinforcement through IMplicit rEwards)
+
+PRIME (arXiv:2412.12368) eliminates the need for an explicitly trained Process Reward Model (PRM). Instead, it derives implicit process-level reward signals directly from the policy model's own likelihood estimates over intermediate reasoning steps. This reduces the data annotation burden and avoids the distribution mismatch (分布偏移) between the PRM's training data and the policy's online rollouts.
+
+### Dr. GRPO: Dynamic Reward Baselines
+
+Dr. GRPO (arXiv:2503.02832) improves upon vanilla GRPO by replacing the fixed group-mean baseline with a dynamic, context-aware baseline. The key insight is that different prompts have different difficulty levels, and a static baseline introduces unnecessary variance. Dr. GRPO adjusts the reward baseline per-prompt based on historical reward statistics, leading to more stable policy updates and faster convergence.
+
+### Comparison of RL Algorithms
+
+| Algorithm | Reward Type | Baseline | Critic Model | Key Advantage |
+|---|---|---|---|---|
+| GRPO | Verifiable (outcome) | Group mean | Not required | Simple, widely adopted |
+| DAPO | Preference (decoupled) | Per-objective | Not required | Fine-grained alignment control |
+| PRIME | Implicit process | Policy likelihood | Not required | No PRM training needed |
+| Dr. GRPO | Verifiable (outcome) | Dynamic per-prompt | Not required | Reduced variance, faster convergence |
+
+---
+
+## 10. Synthetic Preference Data at Scale
+
+As preference-based training (DPO/MPO) scales up, the bottleneck shifts from algorithms to **preference data quality and quantity**. Synthetic preference generation (合成偏好数据生成) has become a key research direction.
+
+### VLM-Generated Preference Pairs
+
+Strong VLMs (e.g., GPT-4o, Qwen2.5-VL-72B) can be used as judges to automatically generate preference pairs: given an image and prompt, sample multiple responses from the policy model, then use the judge VLM to rank them as chosen/rejected. This scales preference data generation by orders of magnitude compared to human annotation.
+
+### Quality Control for Synthetic Preferences
+
+Key challenges include: (1) **judge bias** -- the judge VLM may systematically prefer certain response styles over correctness; (2) **distribution collapse** -- if the judge and policy share similar failure modes, synthetic preferences reinforce existing errors; (3) **calibration** -- ensuring the judge's confidence correlates with actual response quality. Common mitigations include using multiple diverse judges, filtering by agreement rate, and mixing synthetic data with a small amount of human-annotated gold data.
+
+### Self-Play Approaches
+
+Self-play preference optimization (SPPO, arXiv:2405.00675) frames preference generation as a two-player game: the current policy generates both candidate responses, and an improved version of itself acts as the judge. Through iterative rounds of self-play, the model bootstraps increasingly refined preference signals without external annotation. This approach is particularly promising for domains where human annotation is expensive (e.g., specialized visual reasoning, medical image analysis).
+
+---
+
+*Sources: arXiv:2411.10442, arXiv:2511.18437, arXiv:2503.14476, arXiv:2412.12368, arXiv:2503.02832, arXiv:2405.00675, yaotingwangofficial/Awesome-MCoT, VL-RewardBench*

@@ -133,7 +133,47 @@ MMAD (ICLR 2025): A comprehensive benchmark for multimodal LLM industrial anomal
 
 ---
 
-## 6. Key Paper List
+## 6. Hallucination in Video Understanding
+
+Video-based VLMs introduce hallucination modes beyond those seen in static image settings.
+
+### 6.1 Temporal Hallucination
+
+The model generates events in the wrong chronological order or fabricates temporal relationships (e.g., "A happened before B" when the video shows the reverse). This is especially common in long-form video, where the model relies on language priors rather than frame-level evidence.
+
+### 6.2 Object Persistence Hallucination
+
+Objects that leave the frame are described as still present, or objects that have not yet appeared are referenced prematurely. Tracking identity across occlusions remains a major weakness of current video VLMs.
+
+### 6.3 VidHalluc Benchmark
+
+VidHalluc provides a systematic evaluation of temporal and object-persistence hallucinations in video VLMs, covering short-clip QA as well as multi-turn dialogue settings.
+
+**Cross-reference**: See [Video Understanding](../applications/video_understanding.md) for broader coverage of video VLM architectures and benchmarks.
+
+---
+
+## 7. Hallucination in Agentic Settings
+
+When VLMs act as autonomous agents (e.g., GUI navigation, robotic manipulation), hallucination consequences escalate from incorrect text to incorrect actions.
+
+### 7.1 Misperception-Driven Wrong Actions
+
+A hallucinated observation -- such as misidentifying a UI button, reading the wrong label, or misjudging spatial layout -- directly causes the agent to click the wrong element or navigate to an unintended screen.
+
+### 7.2 Cascading Error Chains
+
+Unlike single-turn QA, agentic tasks are sequential: one hallucinated observation feeds into the next action selection, which produces a new (possibly also hallucinated) observation. A single early misperception can derail an entire multi-step plan, making error recovery far more difficult than in static settings.
+
+### 7.3 Higher Real-World Cost
+
+In QA benchmarks, a hallucination costs at most an incorrect answer. In agentic settings, hallucinations can trigger irreversible actions -- deleting files, sending messages to wrong recipients, or issuing incorrect commands -- making robust hallucination mitigation a safety-critical requirement.
+
+**Cross-reference**: See [Agentic VLM](../applications/agentic_vlm.md) for agent architectures, grounding strategies, and evaluation environments.
+
+---
+
+## 8. Key Paper List
 
 | Paper | Venue | Contribution |
 |---|---|---|
@@ -146,7 +186,8 @@ MMAD (ICLR 2025): A comprehensive benchmark for multimodal LLM industrial anomal
 | Critic-V | CVPR 2025 | Natural language critic feedback |
 | MMAD | ICLR 2025 | Industrial anomaly detection benchmark |
 | MINDCUBE | ICCV 2025 | Spatial reasoning deficit benchmark |
+| VidHalluc | arXiv 2025 | Video hallucination benchmark (temporal + object persistence) |
 
 ---
 
-*Sources: BradyFU/Awesome-Multimodal-Large-Language-Models, VL-RewardBench, arXiv:2511.18437*
+*Sources: BradyFU/Awesome-Multimodal-Large-Language-Models, VL-RewardBench, arXiv:2511.18437, VidHalluc*

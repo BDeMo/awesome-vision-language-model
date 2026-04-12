@@ -170,4 +170,47 @@ Benefit: Both computations run in parallel, maximizing GPU utilization
 
 ---
 
-*Sources: arXiv:2504.10479, arXiv:2508.18265, arXiv:2502.13923, xlite-dev/Awesome-LLM-Inference*
+## 8. Native Multimodal Tokenizers
+
+As unified understanding-generation models emerge (see [`unified_models.md`](../unified_generation/unified_models.md)), the visual encoder must serve both perception and generation — creating new demands on tokenizer design.
+
+### 8.1 VQ-VAE Based Discrete Tokenizers
+
+VQ-VAE style tokenizers quantize continuous visual features into a finite codebook of discrete tokens, enabling autoregressive image generation within the same vocabulary as text.
+
+- **MAGVIT-v2**: A high-fidelity video/image tokenizer using lookup-free quantization (LFQ). Achieves strong reconstruction quality while keeping the codebook utilization high, making it practical for large-scale autoregressive training.
+- **LlamaGen tokenizer**: Adapts VQGAN-style tokenization specifically for LLM-based image generation pipelines, aligning the discrete visual vocabulary with the LLM's token embedding space.
+
+### 8.2 SigLIP-2: Next-Generation Semantic Encoder
+
+SigLIP-2 extends the original SigLIP with improved training recipes and multi-resolution support. It provides stronger visual features for understanding tasks while maintaining efficient patchification, making it the go-to semantic encoder for recent VLMs.
+
+### 8.3 The Semantic vs. Generative Tension
+
+Semantic encoders (SigLIP, InternViT) optimize for high-level feature extraction — ideal for VQA, captioning, and reasoning. Generative tokenizers (VQ-VAE, MAGVIT-v2) optimize for pixel-faithful reconstruction — essential for image generation. These two objectives conflict: compression that helps understanding often destroys generation quality, and vice versa.
+
+**Janus's dual-pathway solution**: Janus decouples the two pathways entirely — a SigLIP encoder handles understanding while a VQ-VAE tokenizer handles generation. This avoids forcing a single encoder to serve both roles and achieves strong performance on both tasks simultaneously.
+
+---
+
+## 9. Visual Encoding for Document/OCR Tasks
+
+Document understanding and OCR represent a uniquely challenging domain for visual encoding. For detailed coverage of OCR-specific architectures and benchmarks, see [`document_ocr.md`](../applications/document_ocr.md).
+
+### 9.1 Why OCR Is Sensitive to Visual Token Compression
+
+Text regions contain extremely high information density per pixel. Unlike natural images where adjacent patches share redundant semantic content, each character glyph is visually distinct and small. Aggressive token compression (merging, downsampling, or pruning) can destroy individual characters, leading to catastrophic OCR failures even when general VQA performance remains intact.
+
+### 9.2 DeepSeek-OCR: Chain-of-Compression (COC)
+
+DeepSeek-OCR introduces COC (Chain-of-Compression), a progressive compression strategy that first extracts text-aware features at full resolution and then compresses them in a content-dependent chain. Each compression step is conditioned on the recognized text so far, ensuring that text-bearing regions retain sufficient detail while background regions are aggressively reduced.
+
+### 9.3 Best Practices for Document-Heavy Workloads
+
+- **Preserve high resolution for text-heavy regions**: Use dynamic tiling or adaptive resolution routing (similar to ViR) to allocate more tokens to text-dense areas.
+- **Avoid uniform compression**: Fixed-ratio mergers (e.g., 4:1 MLP Merger) are suboptimal for documents; prefer content-aware strategies that distinguish text from figures and whitespace.
+- **Evaluate on OCR-specific benchmarks**: General VQA metrics do not capture OCR regression — always validate on OCRBench, DocVQA, or similar benchmarks when modifying the visual encoding pipeline.
+
+---
+
+*Sources: arXiv:2504.10479, arXiv:2508.18265, arXiv:2502.13923, xlite-dev/Awesome-LLM-Inference, arXiv:2410.13848 (Janus), arXiv:2310.05737 (MAGVIT-v2), arXiv:2502.11089 (DeepSeek-OCR), arXiv:2502.14397 (SigLIP-2)*

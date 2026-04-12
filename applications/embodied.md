@@ -86,6 +86,19 @@ Fast system (low-latency execution module): real-time response
 
 **Cosmos-Reason1-7B** (NVIDIA): A 7B VLM specialized for embodied reasoning.
 
+### 4.1 Concrete RL Methods for VLA
+
+**PPO for VLA**: Proximal Policy Optimization remains a workhorse, but adapting it to continuous action spaces (joint torques, end-effector velocities) requires careful action distribution parameterization (e.g., Gaussian policies with learned variance) and clipping strategies tuned for high-dimensional outputs.
+
+**RLHF Transfer to Robotics**: Human preference models originally developed for language are being adapted to rank trajectory quality. Annotators compare paired rollouts on criteria such as smoothness, task completion, and efficiency. The resulting reward model replaces hand-crafted reward functions and generalizes better across task variations.
+
+**Reward Shaping for Manipulation**: Sparse success/failure signals make RL training prohibitively slow. Practical approaches include:
+- Dense distance-based rewards (end-effector to target)
+- Sub-goal decomposition with intermediate rewards
+- Curriculum learning that gradually reduces reward density as the policy improves
+
+**Safety-Constrained RL**: Real-world deployment demands that exploration never triggers dangerous actions (excessive force, collisions with humans). Constrained optimization formulations (e.g., Lagrangian relaxation of cost constraints) and safe exploration shields that override unsafe actions before execution are active areas of research.
+
 ---
 
 ## 5. Visual-Language Navigation (VLN)
@@ -127,4 +140,27 @@ Different data type combinations produce different transfer effects; grounding d
 
 ---
 
-*Sources: arXiv:2601.03309, jonyzhang2023/awesome-embodied-vla-va-vln, ICCV 2025 VLA survey*
+## 8. Sim-to-Real Transfer
+
+The **sim-to-real gap** remains one of the central barriers to scalable robot learning. Three primary axes of mismatch exist:
+1. **Physics simulation fidelity**: Contact dynamics, deformable objects, and friction models in simulators still diverge from real-world physics, causing policies that work in simulation to fail on hardware.
+2. **Visual domain gap**: Rendered images differ from real camera feeds in lighting, texture, and noise characteristics.
+3. **Action space mismatch**: Idealized torque/velocity commands in simulation rarely map one-to-one onto real actuator responses due to latency, backlash, and compliance.
+
+### Key Approaches
+
+**Domain Randomization**: Randomizing visual parameters (lighting, textures, camera pose) and physics parameters (mass, friction, damping) during training forces policies to learn invariances that transfer to the real world. This remains the simplest and most widely adopted technique.
+
+**Sim-to-Real via Domain Adaptation**: Learning a mapping between simulated and real observations (e.g., CycleGAN-based image translation, feature-level alignment) so that a policy trained on simulated inputs can consume real inputs at deployment time.
+
+**VR-Robo (Real-to-Sim-to-Real)**: A framework that reconstructs real-world environments in simulation, trains navigation and manipulation policies in the reconstructed scenes, and then deploys them back to the real world -- closing the loop between real data collection and simulated training.
+
+**Hybrid Approaches**: Combining large-scale simulation pre-training with a small amount of real-world fine-tuning. The simulation phase provides broad coverage of states and tasks, while real-world fine-tuning corrects systematic sim-to-real biases. This is increasingly the default recipe for VLA deployment.
+
+### Simulation Ecosystems
+
+**NVIDIA Isaac Sim** and **MuJoCo** are the dominant platforms. Isaac Sim offers GPU-accelerated parallel environments and photorealistic rendering (via Omniverse), making it well-suited for visual policy training at scale. MuJoCo excels in contact-rich manipulation tasks with fast and accurate physics. Many teams use both: MuJoCo for rapid prototyping and Isaac Sim for large-scale visual domain randomization.
+
+---
+
+*Sources: arXiv:2601.03309, jonyzhang2023/awesome-embodied-vla-va-vln, ICCV 2025 VLA survey, NVIDIA Isaac Sim documentation, VR-Robo (arXiv)*

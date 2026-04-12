@@ -92,7 +92,42 @@ Critic VLM  → Identifies fine-grained errors and logical inconsistencies
 
 VLMs Learn to Think with Images via RL on Multimodal Tool Use (2025)
 
-**Core idea**: Enable VLMs to strategically invoke visual tools (edge detection, OCR, crop-and-zoom, etc.) within the reasoning chain, integrating visual tools into the RL framework's reward function.
+**Core idea**: Enable VLMs to strategically invoke visual tools within the reasoning chain, integrating visual tools into the RL framework's reward function.
+
+**Architecture**: The VLM learns WHEN to invoke a visual tool and WHICH tool to select, treating tool invocation as a first-class action within the reasoning process rather than a fixed pre-processing step.
+
+**Available tool palette**:
+- Edge detection (Canny, Sobel) for structural analysis
+- OCR for text extraction from images
+- Crop-and-zoom for fine-grained region inspection
+- Depth estimation for spatial layout understanding
+- Segmentation for object-level isolation
+
+**RL training design**: Tool invocation is modeled as part of the action space. The agent receives reward based solely on final answer correctness, meaning the model must learn on its own which tools improve downstream accuracy. No explicit supervision is given for tool selection.
+
+**Paradigm shift**: VTool-R1 represents a fundamental departure from passive perception. Instead of relying on a single forward pass through the vision encoder, the VLM can actively "see better" by invoking specialized visual tools mid-reasoning -- analogous to how a human might pick up a magnifying glass or rotate an object to gain additional information.
+
+### 2.5 Qwen3-VL Hybrid Thinking Mode
+
+Qwen3-VL introduces a user-controllable hybrid thinking mode that allows explicit management of the reasoning budget at inference time.
+
+**`/think` mode**: Activates a long internal reasoning chain (analogous to o1-style deliberation). The model generates extended step-by-step reasoning tokens before producing the final answer. Best suited for complex tasks requiring multi-step logic, math, or spatial reasoning.
+
+**`/no_think` mode**: Bypasses explicit reasoning and produces a direct answer immediately. Significantly reduces latency and token cost. Appropriate for simple queries, factual lookups, or time-sensitive applications.
+
+**User-controlled reasoning budget**: The toggle is exposed at inference time, allowing developers and end users to decide per-query whether to spend compute on deliberation. This is distinct from prior approaches where the reasoning depth was fixed at training time or determined entirely by the model.
+
+**Implications for deployment**: Hybrid thinking enables a single model checkpoint to serve both latency-sensitive (chat, real-time assistants) and accuracy-sensitive (research, exam-style benchmarks) use cases without maintaining separate model variants. It also opens the door to adaptive strategies where an orchestrator dynamically selects the thinking mode based on estimated query difficulty.
+
+### 2.6 Late 2025 / Early 2026 R1-Style Updates
+
+Since mid-2025, the R1-style RLVR paradigm has expanded rapidly across model scales and domains.
+
+**Multimodal-R1 and variants**: Several groups have released R1-style multimodal models (Multimodal-R1, MM-Eureka, Visual-R1-Plus) that apply RLVR to diverse visual tasks beyond math -- including chart reasoning, scientific diagram interpretation, and document understanding. These works confirm that rule-based reward signals generalize well beyond narrow benchmarks.
+
+**Scaling trends (3B to 72B)**: R1-style training has been successfully applied across a wide parameter range. At the small end (3B-7B), models like LMM-R1 and R1-Zero demonstrate emergent reasoning with minimal data. At the large end (32B-72B), models such as InternVL3.5-78B and Qwen2.5-VL-72B with R1-style fine-tuning achieve new SOTA on MMMU and MathVista, suggesting that RLVR benefits scale favorably with model capacity.
+
+**Cross-domain generalization findings**: A recurring observation is that R1-style training on one visual domain (e.g., geometry) often transfers positively to other domains (e.g., chart QA, spatial reasoning). However, transfer to perceptually demanding tasks (fine-grained texture recognition, identity tracking) remains limited, consistent with the BABYVISION findings on hard perception ceilings.
 
 ---
 
@@ -192,4 +227,4 @@ InternVL3.5, STEP3-VL, etc.: Activate Thinking mode to guide the model in decomp
 
 ---
 
-*Sources: arXiv:2503.12605, yaotingwangofficial/Awesome-MCoT, arXiv:2511.18437 (PEARL)*
+*Sources: arXiv:2503.12605, yaotingwangofficial/Awesome-MCoT, arXiv:2511.18437 (PEARL), VTool-R1 (2025), Qwen3-VL Technical Report, Multimodal-R1 (2025-2026)*

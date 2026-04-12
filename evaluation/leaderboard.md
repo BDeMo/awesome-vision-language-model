@@ -139,7 +139,53 @@ Benchmark suite: MMBench-v1.1 / MMStar / BLINK / HallusionBench / AI2D / OCRBenc
 
 ---
 
-## 4. Important Notes
+## 4. Document / OCR Benchmarks
+
+| Benchmark | Focus | Top Model | Score |
+|---|---|---|---|
+| OCRBench | General OCR capability | InternVL3-78B | 906 |
+| OCRBench v2 | Extended OCR evaluation | Gemini 2.5 Pro | — |
+| DocVQA | Document visual QA | Qwen2.5-VL-72B | 96.4 |
+| ChartQA | Chart comprehension | InternVL3.5-241B | — |
+| TextVQA | Text in natural images | InternVL3-78B | — |
+| AI2D | Science diagrams | GPT-4o | 94.2 |
+| InfoVQA | Infographic understanding | Qwen2.5-VL-72B | — |
+
+Cross-reference: [`applications/document_ocr.md`](../applications/document_ocr.md) for detailed analysis.
+
+---
+
+## 5. Video Understanding Benchmarks
+
+| Benchmark | Focus | Top Model | Score |
+|---|---|---|---|
+| Video-MME | Comprehensive video QA | Gemini 2.5 Pro | 84.8 |
+| MVBench | Multi-dimensional video | InternVL3.5-241B | — |
+| LongVideoBench | Hour-scale video QA | Gemini 2.5 Pro | — |
+| EgoSchema | Egocentric video understanding | — | — |
+| MLVU | Multi-task long video | — | — |
+
+Cross-reference: [`applications/video_understanding.md`](../applications/video_understanding.md) for detailed analysis.
+
+---
+
+## 6. Agentic / GUI Benchmarks (Expanded)
+
+| Benchmark | Focus | Top Model | Score |
+|---|---|---|---|
+| ScreenSpot-V2 | GUI element grounding | STEP3-VL | 92.61% |
+| ScreenSpot-Pro | Professional GUI grounding | — | — |
+| SGP-Bench | Multi-step GUI planning | — | — |
+| WebArena | Web browser interaction | Agent S | ~55-60% |
+| OSWorld | OS-level computer use | Agent S | 72.6% |
+| AndroidControl | Mobile GUI control | — | — |
+| MobileBench | Mobile agent evaluation | — | — |
+
+Cross-reference: [`applications/agentic_vlm.md`](../applications/agentic_vlm.md) for detailed analysis.
+
+---
+
+## 7. Important Notes
 
 1. **Benchmark contamination**: Proprietary models such as GPT-5 and Gemini 2.5 Pro may suffer from training set contamination on certain benchmarks. Experiments on JEE Advanced 2025 show that proprietary models exhibit larger score drops after data leakage.
 2. **Evaluation tools**: OpenCompass and VLMEvalKit are the mainstream evaluation frameworks. Scores for the same model may vary across different tools.

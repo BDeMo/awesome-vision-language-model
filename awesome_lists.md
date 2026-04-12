@@ -135,6 +135,48 @@
 
 ---
 
+## Video Understanding
+
+### mbzuai-oryx/Video-LLM-Survey
+- **URL**: https://github.com/mbzuai-oryx/Video-LLM-Survey
+- **Focus**: Comprehensive survey of video understanding with LLMs/VLMs
+- **Covers**: Temporal encoding, video tokenization, long video understanding
+- **Recommended use**: Video VLM architecture comparison, temporal reasoning methods
+
+---
+
+## Document / OCR Understanding
+
+### SCUT-DLVCLab/Document-AI-Recommendations
+- **URL**: https://github.com/SCUT-DLVCLab/Document-AI-Recommendations
+- **Focus**: Document AI including OCR, layout analysis, table recognition, document VQA
+- **Notable entries**: DeepSeek-OCR series, GOT (General OCR Theory), TextMonkey
+- **Recommended use**: Document understanding pipeline design, OCR benchmark tracking
+
+---
+
+## Agentic VLM / GUI Agents
+
+### anthropics/anthropic-cookbook (Computer Use)
+- **Focus**: Reference implementations for computer use agents
+- **Related lists**:
+  - [anthropics/courses](https://github.com/anthropics/courses) — Agent development tutorials
+  - [WebArena](https://github.com/web-arena-x/webarena) — Web agent benchmark and environment
+  - [OSWorld](https://github.com/xlang-ai/OSWorld) — OS-level agent benchmark
+- **Recommended use**: Building and evaluating GUI/web/computer-use agents
+
+---
+
+## Multimodal Safety
+
+### isXinLiu/MM-SafetyBench
+- **URL**: https://github.com/isXinLiu/MM-SafetyBench
+- **Focus**: Multimodal safety evaluation — visual jailbreaking, typographic attacks, cross-modal injection
+- **Related**: VLSafe, FigStep, RTVLM benchmarks
+- **Recommended use**: VLM safety evaluation, red-teaming methodology
+
+---
+
 ## Other Specialized Topics
 
 ### Hallucination Detection
