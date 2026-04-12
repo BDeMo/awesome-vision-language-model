@@ -1,150 +1,150 @@
-# 统一理解-生成模型（Unified Multimodal Models）
+# Unified Understanding-Generation Models (统一理解-生成模型)
 
-> 将多模态理解（VQA、captioning、推理）与图像/视频生成在单一框架内统一的模型方向。
-
----
-
-## 一、为什么需要统一？
-
-传统分工：
-- **理解模型**（LLaVA、InternVL、Qwen-VL）：擅长语义理解、推理、QA
-- **生成模型**（DALL-E、SD、FLUX）：擅长高质量图像合成
-
-独立演化的代价：参数重复、跨模态组合能力受限、无法在统一上下文中交错生成与理解。
-
-统一模型的潜在优势：
-1. 统一 in-context learning（看图、理解、再生成，在一个对话流中）
-2. 参数共享，降低部署成本
-3. 涌现新能力（如：推理后生成可视化答案）
+> A model direction that unifies multimodal understanding (VQA, captioning, reasoning) and image/video generation within a single framework.
 
 ---
 
-## 二、核心架构矛盾：理解 vs 生成的编码需求
+## I. Why Unification? (为什么需要统一)
 
-**Janus（CVPR 2025）** 是第一个系统性指出这一矛盾的工作：
+Traditional division of labor:
+- **Understanding models** (LLaVA, InternVL, Qwen-VL): excel at semantic understanding, reasoning, QA
+- **Generation models** (DALL-E, SD, FLUX): excel at high-quality image synthesis
 
-| 任务 | 信息需求 | 合适的编码器 |
+The cost of independent evolution: parameter duplication, limited cross-modal compositional ability, and inability to interleave generation and understanding within a unified context.
+
+Potential advantages of unified models:
+1. Unified in-context learning (view image, understand, then generate -- all in one conversation flow)
+2. Parameter sharing to reduce deployment costs
+3. Emergent new capabilities (e.g., generating visual answers after reasoning)
+
+---
+
+## II. Core Architecture Contradiction: Encoding Requirements for Understanding vs. Generation
+
+**Janus (CVPR 2025)** was the first work to systematically identify this contradiction:
+
+| Task | Information Requirement | Suitable Encoder |
 |---|---|---|
-| 多模态理解 | 高维语义特征 | SigLIP（连续语义编码） |
-| 视觉生成 | 低级像素离散 token | VQ tokenizer |
+| Multimodal understanding | High-dimensional semantic features | SigLIP (continuous semantic encoding) |
+| Visual generation | Low-level pixel discrete tokens | VQ tokenizer |
 
-**前人错误**：Chameleon 等用单一编码器同时承担两个角色，产生冲突。
-
----
-
-## 三、主流架构分类
-
-根据 AIDC-AI survey（arXiv:2505.02567），统一模型分三类：
-
-### 类型 1：纯自回归（MLLM-AR）
-
-所有模态（文本、图像、视频、音频）均转为离散 token，用 AR transformer 统一处理。
-
-**代表作**：
-- **Emu3**（BAAI，2024）：纯 next-token prediction，"Emu3: Next-Token Prediction is All You Need"
-- **Emu3.5**（arXiv:2510.26583，2025）：扩展为 world learner，增强视频和 3D 理解
-
-**优点**：架构简洁，可直接复用 LLM scaling 经验  
-**缺点**：图像离散化会损失细节；生成质量难以匹敌专用扩散模型
-
-### 类型 2：AR + 扩散混合（MLLM-AR + Diffusion）
-
-用 AR 模型处理理解/规划，扩散模型负责高保真生成。
-
-**代表作**：
-- **Show-o / Show-o2**（NUS ShowLab，2025）：AR 处理文本 token，扩散处理图像 token，在同一 transformer 内统一调度
-- **BAGEL**（2025）：GPT-4o 级别统一模型
-- **BLIP3-o**（May 2025）：Flow matching over CLIP features（语义空间而非像素空间），提升生成多样性和 prompt 对齐
-
-**优点**：生成质量高；理解能力借助 LLM  
-**缺点**：两个生成头复杂度高；训练目标协调难
-
-### 类型 3：隐空间对齐框架
-
-将不同模态显式投影到共享隐空间，用对齐模块做跨模态检索与翻译。
-
-**代表作**：
-- **OmniBridge**（Sep 2025）：双向对齐模块，用于高效跨模态检索
+**Previous mistake**: Chameleon and others used a single encoder to handle both roles simultaneously, causing conflicts.
 
 ---
 
-## 四、Janus 系列（DeepSeek）详解
+## III. Mainstream Architecture Taxonomy
 
-### Janus（CVPR 2025，arXiv:2410.13848）
+According to the AIDC-AI survey (arXiv:2505.02567), unified models fall into three categories:
 
-**核心设计**：解耦视觉编码路径，共享 AR transformer 主干。
+### Type 1: Pure Autoregressive (MLLM-AR, 纯自回归)
+
+All modalities (text, image, video, audio) are converted to discrete tokens and processed uniformly by an AR transformer.
+
+**Representative works**:
+- **Emu3** (BAAI, 2024): Pure next-token prediction, "Emu3: Next-Token Prediction is All You Need"
+- **Emu3.5** (arXiv:2510.26583, 2025): Extended to a world learner, with enhanced video and 3D understanding
+
+**Pros**: Architecturally simple; can directly reuse LLM scaling experience  
+**Cons**: Image discretization loses details; generation quality struggles to match dedicated diffusion models
+
+### Type 2: AR + Diffusion Hybrid (MLLM-AR + Diffusion)
+
+Uses AR models for understanding/planning and diffusion models for high-fidelity generation.
+
+**Representative works**:
+- **Show-o / Show-o2** (NUS ShowLab, 2025): AR processes text tokens, diffusion processes image tokens, unified scheduling within the same transformer
+- **BAGEL** (2025): GPT-4o-level unified model
+- **BLIP3-o** (May 2025): Flow matching over CLIP features (semantic space rather than pixel space), improving generation diversity and prompt alignment
+
+**Pros**: High generation quality; understanding capability leverages LLM  
+**Cons**: Two generation heads add complexity; training objective coordination is difficult
+
+### Type 3: Latent Space Alignment Framework (隐空间对齐框架)
+
+Explicitly projects different modalities into a shared latent space, using alignment modules for cross-modal retrieval and translation.
+
+**Representative works**:
+- **OmniBridge** (Sep 2025): Bidirectional alignment module for efficient cross-modal retrieval
+
+---
+
+## IV. Janus Series (DeepSeek) Detailed Analysis
+
+### Janus (CVPR 2025, arXiv:2410.13848)
+
+**Core Design**: Decoupled visual encoding paths with a shared AR transformer backbone.
 
 ```
-理解路径：Image → SigLIP encoder → Understanding Adaptor → LLM
-生成路径：Image → VQ tokenizer → Generation Adaptor → LLM
-文本路径：Text → LLM tokenizer → LLM
-                                    ↓
+Understanding path: Image -> SigLIP encoder -> Understanding Adaptor -> LLM
+Generation path:    Image -> VQ tokenizer -> Generation Adaptor -> LLM
+Text path:          Text -> LLM tokenizer -> LLM
+                                    |
                           Unified AR Transformer
-                                    ↓
-                      理解输出（LLM head）/ 生成输出（Image head）
+                                    |
+                      Understanding output (LLM head) / Generation output (Image head)
 ```
 
-**三阶段训练**：
-1. Stage I：训练 adaptor 和 image head（LLM 冻结）
-2. Stage II：联合预训练（解冻 LLM，保留两个编码器冻结）
-3. Stage III：SFT（解冻理解编码器）
+**Three-stage training**:
+1. Stage I: Train adaptors and image head (LLM frozen)
+2. Stage II: Joint pre-training (unfreeze LLM, keep both encoders frozen)
+3. Stage III: SFT (unfreeze understanding encoder)
 
-### Janus-Pro（arXiv:2501.17811，2025.01）
+### Janus-Pro (arXiv:2501.17811, 2025.01)
 
-对 Janus 的改进：
-1. 优化训练策略（Stage II 的 ImageNet 预热阶段重新设计）
-2. 扩大训练数据规模
-3. 更大模型（7B）
+Improvements over Janus:
+1. Optimized training strategy (redesigned ImageNet warm-up phase in Stage II)
+2. Scaled up training data
+3. Larger model (7B)
 
-**效果**：理解和文生图指令跟随同步提升，生成稳定性增强。
+**Result**: Simultaneous improvement in understanding and text-to-image instruction following, with enhanced generation stability.
 
-### JanusFlow（2024.11）
+### JanusFlow (2024.11)
 
-将自回归与 **rectified flow**（流匹配）结合的最简架构。  
-Flow matching 的生成质量接近扩散模型，但更简洁，训练更稳定。
+The simplest architecture combining autoregressive modeling with **rectified flow** (flow matching).  
+Flow matching achieves generation quality close to diffusion models, but is simpler and more stable to train.
 
 ---
 
-## 五、统一 Token 化：核心技术挑战
+## V. Unified Tokenization: Core Technical Challenge (统一 Token 化)
 
-视觉 tokenization 的设计空间：
+Design space for visual tokenization:
 
-| 策略 | 代表 | 理解能力 | 生成质量 |
+| Strategy | Representative | Understanding | Generation Quality |
 |---|---|---|---|
-| 像素级 VQ | Emu3、Janus 生成路径 | 中 | 中 |
-| 语义级（CLIP/SigLIP） | Janus 理解路径 | 强 | 弱（无像素细节） |
-| 双路（semantic + pixel） | ILLUME+、Janus | 强 | 强 |
-| Flow matching on CLIP | BLIP3-o | 强 | 强（语义对齐生成） |
-| 动态 tokenization | LaViT | 强 | 强（自适应 token 数量） |
+| Pixel-level VQ | Emu3, Janus generation path | Medium | Medium |
+| Semantic-level (CLIP/SigLIP) | Janus understanding path | Strong | Weak (no pixel details) |
+| Dual-path (semantic + pixel) | ILLUME+, Janus | Strong | Strong |
+| Flow matching on CLIP | BLIP3-o | Strong | Strong (semantically aligned generation) |
+| Dynamic tokenization | LaViT | Strong | Strong (adaptive token count) |
 
-**2025年共识**：单一编码器无法同时满足理解与生成，双路或混合方案是当前最优解。
+**2025 consensus**: A single encoder cannot simultaneously satisfy understanding and generation; dual-path or hybrid approaches are the current optimal solution.
 
 ---
 
-## 六、前沿进展（2025 下半年—2026）
+## VI. Frontier Developments (2025 H2 -- 2026)
 
-| 论文 | 时间 | 贡献 |
+| Paper | Date | Contribution |
 |---|---|---|
-| OmniGen2 | Jun 2025 | 高级多模态生成探索 |
-| UniFork | Jun 2025 | 浅层共享 + 深层分离的 Y 形架构 |
-| Show-o2 | Jun 2025 | 改进原生统一模型 |
-| MindOmni | May 2025 | RGPO：将推理引入生成（Reasoning Generation Policy Optimization） |
-| Selftok | May 2025 | 自回归生成的离散视觉 token，兼顾扩散推理 |
+| OmniGen2 | Jun 2025 | Advanced multimodal generation exploration |
+| UniFork | Jun 2025 | Y-shaped architecture: shallow sharing + deep separation (浅层共享 + 深层分离) |
+| Show-o2 | Jun 2025 | Improved native unified model |
+| MindOmni | May 2025 | RGPO: introducing reasoning into generation (Reasoning Generation Policy Optimization) |
+| Selftok | May 2025 | Discrete visual tokens for autoregressive generation, compatible with diffusion inference |
 | BLIP3-o | May 2025 | Flow matching over semantic CLIP space |
-| Reconstruction Alignment | Sep 2025 | 重建对齐提升统一模型 |
-| Uni-CoT | Oct 2025 | 跨文本与视觉的统一 CoT 推理 |
+| Reconstruction Alignment | Sep 2025 | Reconstruction alignment to improve unified models |
+| Uni-CoT | Oct 2025 | Unified CoT reasoning across text and vision |
 
 ---
 
-## 七、开放问题
+## VII. Open Questions
 
-1. **质量 vs 统一性的 trade-off**：统一模型的生成质量仍普遍低于专用扩散模型（SD 3、FLUX）。
-2. **理解-生成干扰**：联合训练中两个任务会相互干扰，如何在共享参数下最小化负迁移？
-3. **统一 CoT**：能否让模型在推理链中内嵌视觉生成（"画出中间步骤"），目前仍是开放问题。
+1. **Quality vs. unification trade-off**: Generation quality of unified models still generally falls below dedicated diffusion models (SD 3, FLUX).
+2. **Understanding-generation interference (理解-生成干扰)**: The two tasks interfere with each other during joint training; how to minimize negative transfer under shared parameters?
+3. **Unified CoT**: Can a model embed visual generation within its reasoning chain ("draw the intermediate steps")? This remains an open question.
 
 ---
 
-## 八、关键引用
+## VIII. Key Citations
 
 ```bibtex
 @inproceedings{wu2025janus,

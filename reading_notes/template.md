@@ -1,64 +1,64 @@
-# 论文阅读笔记模板
+# Paper Reading Notes Template
 
-> 复制此模板，以 `YYYY-MM_短标题.md` 命名保存于 `reading_notes/` 目录。
+> Copy this template and save it as `YYYY-MM_short-title.md` in the `reading_notes/` directory.
 
 ---
 
-## 基本信息
+## Basic Information
 
-| 字段 | 内容 |
+| Field | Content |
 |---|---|
-| **标题** | |
+| **Title** | |
 | **arXiv** | arXiv:XXXX.XXXXX |
 | **Venue** | e.g., CVPR 2025 / NeurIPS 2025 / arXiv |
-| **作者/机构** | |
-| **日期** | YYYY-MM-DD |
-| **主题标签** | `#post-training` `#RLVR` `#visual-encoding` 等 |
-| **与我工作的相关性** | 高 / 中 / 低 |
+| **Authors / Affiliations** | |
+| **Date** | YYYY-MM-DD |
+| **Tags** | `#post-training` `#RLVR` `#visual-encoding` etc. |
+| **Relevance to my work** | High / Medium / Low |
 
 ---
 
-## 一句话总结
+## One-Sentence Summary
 
-> 用一句话描述这篇文章做了什么，解决了什么问题。
-
----
-
-## 动机（Problem）
-
-**现有方法的哪个缺陷是这篇文章的切入点？**
-
-> 描述 motivation，越具体越好。引用原文的核心 claim。
+> Describe in one sentence what this paper does and what problem it solves.
 
 ---
 
-## 方法（Method）
+## Motivation (Problem)
 
-**核心设计是什么？**
+**What deficiency of existing methods is this paper's entry point?**
 
-> 简述方法，包括关键公式/伪代码（如果有）。
+> Describe the motivation as specifically as possible. Quote the core claim from the original text.
+
+---
+
+## Method
+
+**What is the core design?**
+
+> Briefly describe the method, including key formulas / pseudocode (if any).
 
 ```
-[可在此插入关键算法 / 架构图文字描述]
+[Insert key algorithm / architecture diagram description here]
 ```
 
 ---
 
-## 实验（Experiments）
+## Experiments
 
-**最重要的实验结果：**
+**Most important experimental results:**
 
-| Benchmark | 本文 | Baseline | Δ |
+| Benchmark | This Paper | Baseline | Delta |
 |---|---|---|---|
 | | | | |
 
-**关键消融（如果有）：**
+**Key ablations (if any):**
 
-> 哪个设计决策贡献最大？
+> Which design decision contributes the most?
 
 ---
 
-## 强项（Strengths）
+## Strengths
 
 1. 
 2. 
@@ -66,7 +66,7 @@
 
 ---
 
-## 弱项 / 疑问（Weaknesses / Questions）
+## Weaknesses / Questions
 
 1. 
 2. 
@@ -74,30 +74,30 @@
 
 ---
 
-## 与已有工作的关系
+## Relation to Prior Work
 
-**引用了哪些关键工作（本文 cites）：**
-
-- 
-
-**哪些后续工作引用了本文（被 cited by）：**
+**Key works cited by this paper:**
 
 - 
 
----
+**Subsequent works that cite this paper (cited by):**
 
-## 对我的研究启示
-
-> 这篇文章的哪个 idea 可以直接用到 SAP / IAPO / 当前项目中？
+- 
 
 ---
 
-## 代码 / 数据
+## Implications for My Research
 
-- **代码**：[GitHub 链接]
-- **模型权重**：[HuggingFace 链接]
-- **数据集**：
+> Which idea from this paper can be directly applied to SAP / IAPO / the current project?
 
 ---
 
-*阅读日期：YYYY-MM-DD*
+## Code / Data
+
+- **Code**: [GitHub link]
+- **Model weights**: [HuggingFace link]
+- **Dataset**:
+
+---
+
+*Date read: YYYY-MM-DD*

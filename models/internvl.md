@@ -1,125 +1,125 @@
-# InternVL 系列深度分析
+# InternVL Series In-Depth Analysis
 
-> 覆盖 InternVL3（arXiv:2504.10479）和 InternVL3.5（arXiv:2508.18265）。  
-> 当前开源多模态模型的绝对 SOTA 代表。
+> Covers InternVL3 (arXiv:2504.10479) and InternVL3.5 (arXiv:2508.18265).  
+> The current absolute SOTA representative among open-source multimodal models.
 
 ---
 
-## 一、InternVL3
+## I. InternVL3
 
-### 核心创新：Native Multimodal Pre-Training
+### Core Innovation: Native Multimodal Pre-Training
 
-**问题诊断**：  
-传统路线（文本 LLM → 视觉 adapter 对齐）的根本矛盾在于：桥接模态差距需要 OCR 辅助数据、精细的参数冻结策略，以及多阶段 fine-tuning schedule，以防止语言能力退化。
+**Problem Diagnosis**:  
+The fundamental contradiction of the traditional pipeline (text LLM -> vision adapter alignment) lies in the fact that bridging the modality gap requires OCR auxiliary data, delicate parameter freezing strategies, and multi-stage fine-tuning schedules to prevent language capability degradation (语言能力退化).
 
-**InternVL3 的解法**：  
-从预训练阶段起，同时暴露于多模态数据与纯文本语料，在**单一预训练阶段**联合习得语言与视觉能力。
+**InternVL3's Solution**:  
+Simultaneously expose the model to multimodal data and pure-text corpora from the pre-training stage onward, jointly acquiring language and vision capabilities in a **single pre-training phase**.
 
-**衍生效果**（反直觉的重要结论）：  
-InternVL3 系列的**纯语言能力超过同规模的 Qwen2.5 Chat**，证明联合预训练并非以语言为代价。
+**Derived Effect** (a counter-intuitive but important conclusion):  
+The InternVL3 series' **pure language capability surpasses Qwen2.5 Chat at the same scale**, proving that joint pre-training does not come at the expense of language ability.
 
-### 架构组件
+### Architecture Components
 
-| 组件 | 设计 |
+| Component | Design |
 |---|---|
-| 视觉编码器 | InternViT-6B（448px-V2.5） |
-| 语言主干 | Qwen2.5 系列（不同规模） |
-| 位置编码 | **V2PE**（Variable Visual Position Encoding） |
+| Vision Encoder | InternViT-6B (448px-V2.5) |
+| Language Backbone | Qwen2.5 series (various scales) |
+| Position Encoding | **V2PE** (Variable Visual Position Encoding) |
 | Projector | MLP |
 
-**V2PE（关键创新）**：  
-对视觉 token 使用更小、更灵活的位置增量（而非文本 token 的均匀 +1），大幅扩展多模态上下文处理能力，无需过度延伸位置窗口。
+**V2PE (Key Innovation)**:  
+Uses smaller, more flexible position increments for visual tokens (rather than the uniform +1 used for text tokens), significantly expanding multimodal context processing capability without over-extending the position window.
 
 ### Post-Training Pipeline
 
 ```
-Pre-Training → SFT → MPO（Mixed Preference Optimization）→ Test-Time Scaling
+Pre-Training -> SFT -> MPO (Mixed Preference Optimization) -> Test-Time Scaling
 ```
 
-- **MPO**：混合偏好优化，结合 DPO 与 contrastive loss，对推理任务尤其有效
-- **Test-Time Scaling**：Best-of-N 采样 + VisualPRM-v1 作为 critic 选最优
+- **MPO**: Mixed Preference Optimization (混合偏好优化), combining DPO with contrastive loss, particularly effective for reasoning tasks
+- **Test-Time Scaling**: Best-of-N sampling + VisualPRM-v1 as a critic to select the optimal output
 
-### 性能
+### Performance
 
 | Benchmark | InternVL3-78B | GPT-4o |
 |---|---|---|
 | MMMU | **72.2** | ~69 |
 | RealWorldQA | **78.0** | 75.4 |
 | WildVision | 73.6 | **80.6** |
-| VSI-Bench（空间推理） | **48.4** | < InternVL3 |
+| VSI-Bench (Spatial Reasoning) | **48.4** | < InternVL3 |
 
 ---
 
-## 二、InternVL3.5
+## II. InternVL3.5
 
-### 核心创新 1：Cascade RL
+### Core Innovation 1: Cascade RL
 
-**动机**：单阶段 RLVR 容易不稳定，难以兼顾探索与收敛。
+**Motivation**: Single-stage RLVR tends to be unstable and struggles to balance exploration and convergence.
 
-**设计**：两阶段渐进强化：
+**Design**: Two-stage progressive reinforcement:
 
 ```
-Stage 1: MPO（离线 RL）
-  └─ 使用 preference pairs，稳定收敛，粗对齐
+Stage 1: MPO (Offline RL)
+  +-- Uses preference pairs, stable convergence, coarse alignment
 
-Stage 2: GSPO（在线 RL）
-  └─ 在线采样，精细对齐，专注推理链质量
+Stage 2: GSPO (Online RL)
+  +-- Online sampling, fine-grained alignment, focuses on reasoning chain quality
 ```
 
-**效果**：整体推理性能 +16.0%（vs InternVL3）。
+**Result**: Overall reasoning performance +16.0% (vs InternVL3).
 
-### 核心创新 2：Visual Resolution Router（ViR）
+### Core Innovation 2: Visual Resolution Router (ViR)
 
-**问题**：不同图像区域的语义复杂度差异极大，统一压缩率是次优的。
+**Problem**: Semantic complexity varies drastically across different image regions; a uniform compression rate is suboptimal.
 
-**设计**：对每张图像的每个 patch，基于语义丰富度路由至适当的压缩率（高密度 patch 保留更多 token，低密度 patch 大力压缩）。
+**Design**: For each patch of every image, route to an appropriate compression rate based on semantic richness (high-density patches retain more tokens; low-density patches are aggressively compressed).
 
-**效果**：最多减少 50% 视觉 token，性能几乎无损。
+**Result**: Up to 50% reduction in visual tokens with nearly no performance loss.
 
-### 核心创新 3：Decoupled Vision-Language Deployment（DvD）
+### Core Innovation 3: Decoupled Vision-Language Deployment (DvD)
 
-将 ViT（视觉编码器）和 LLM 分置于不同 GPU，最大化计算并行性与硬件利用率。DvD 与 ViR 可以无缝组合，实现 4.05× 推理加速。
+Places the ViT (vision encoder) and LLM on separate GPUs to maximize computational parallelism and hardware utilization. DvD can be seamlessly combined with ViR, achieving 4.05x inference speedup.
 
-### 核心创新 4：Visual Consistency Learning（ViCO）
+### Core Innovation 4: Visual Consistency Learning (ViCO)
 
-**目的**：将 ViR 集成进 post-training，使模型在不同压缩率下产生一致的响应。
+**Purpose**: Integrate ViR into post-training so the model produces consistent responses across different compression rates.
 
-**设计**：
+**Design**:
 ```
-给定样本，每个图像 patch 分别以 256 token 和 64 token 两种粒度表示，
-训练目标：最小化两种表示下响应分布的 KL 散度。
-参考模型（frozen）+ 当前模型共同参与，类似 DPO 的对齐框架。
+Given a sample, each image patch is represented at two granularities: 256 tokens and 64 tokens.
+Training objective: minimize KL divergence of the response distributions under the two representations.
+A reference model (frozen) + current model jointly participate, similar to a DPO-style alignment framework.
 ```
 
-**产物**：InternVL3.5-Flash（高效推理版本）。
+**Product**: InternVL3.5-Flash (efficient inference variant).
 
-### Test-Time Scaling 的实现细节
+### Test-Time Scaling Implementation Details
 
-**Deep Thinking**：激活 Thinking mode，引导模型在生成答案前显式分解步骤、验证中间结论。
+**Deep Thinking**: Activates Thinking mode, guiding the model to explicitly decompose steps and verify intermediate conclusions before generating the answer.
 
-**Parallel Thinking**：Best-of-N + VisualPRM-v1.1 作为 critic 从多个推理候选中选最优。
+**Parallel Thinking**: Best-of-N + VisualPRM-v1.1 as a critic to select the optimal output from multiple reasoning candidates.
 
-**重要观察**：  
-TTS 对推理类任务有效；对感知/理解任务（模型已足够强），激活 TTS 无显著提升——说明感知能力与推理能力的扩展规律不同。
+**Important Observation**:  
+TTS is effective for reasoning tasks; for perception/understanding tasks (where the model is already strong enough), activating TTS yields no significant improvement -- suggesting that perception and reasoning capabilities follow different scaling laws (扩展规律).
 
-### 性能排名（综合均分）
+### Performance Ranking (Composite Average Score)
 
 ```
 GPT-5           76.5
 Gemini-2.5 Pro  75.1
-─────────────────────── 闭源天花板
+----------------------- Closed-source ceiling
 InternVL3.5-241B 72.6
 GLM-4.5V-106B   70.5
 InternVL3.5-38B  70.4
 InternVL3.5-14B  67.6
-─────────────────────── 开源主力
+----------------------- Open-source main tier
 Qwen2.5-VL-72B   58.8
 GPT-4o           56.9
 ```
 
 ---
 
-## 三、关键引用
+## III. Key Citations
 
 ```bibtex
 @article{zhu2025internvl3,
@@ -146,11 +146,11 @@ GPT-4o           56.9
 
 ---
 
-## 四、研究启示
+## IV. Research Implications
 
-1. **V2PE 思路可推广**：对视觉 token 使用异质位置增量，比固定 RoPE 更灵活，值得在其他架构中验证。
-2. **ViCO 的潜力**：将视觉 token 压缩率纳入 post-training 一致性对齐，是 efficiency-aware post-training 的新范式。
-3. **Cascade RL 的通用性**：离线预热 + 在线精调的两阶段设计，在稳定性上优于直接在线 RLVR，值得跟进。
+1. **V2PE is generalizable (V2PE 思路可推广)**: Using heterogeneous position increments for visual tokens is more flexible than fixed RoPE, and is worth validating in other architectures.
+2. **ViCO's potential (ViCO 的潜力)**: Incorporating visual token compression rates into post-training consistency alignment represents a new paradigm for efficiency-aware post-training.
+3. **Cascade RL's generality (Cascade RL 的通用性)**: The two-stage design of offline warm-up + online fine-tuning offers better stability than direct online RLVR, and is worth further investigation.
 
 ---
 

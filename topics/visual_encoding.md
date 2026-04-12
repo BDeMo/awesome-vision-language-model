@@ -1,172 +1,172 @@
-# 视觉编码与 Token 压缩
+# Visual Encoding and Token Compression
 
-> 覆盖视觉 token 数量、压缩策略、位置编码设计，及效率-性能 trade-off。
+> Covers visual token count, compression strategies, positional encoding design, and efficiency-performance trade-offs.
 
 ---
 
-## 一、问题背景
+## 1. Problem Background
 
-VLM 的推理代价瓶颈：视觉 token 数量通常远超文本 token。
+The inference cost bottleneck of VLMs: the number of visual tokens typically far exceeds that of text tokens.
 
-| 图像规模 | 典型 token 数量 |
+| Image Scale | Typical Token Count |
 |---|---|
 | 224×224 | ~256 tokens |
 | 448×448 | ~1024 tokens |
-| 高分辨率（dynamic slice） | 2000–10000 tokens |
-| 视频（64 帧） | 16000–65000 tokens |
+| High resolution (dynamic slice) | 2,000–10,000 tokens |
+| Video (64 frames) | 16,000–65,000 tokens |
 
-LLM attention 的 O(n²) 复杂度使得长视觉序列代价极高，是效率优化的核心靶点。
-
----
-
-## 二、视觉编码器设计
-
-### 2.1 标准 ViT + 全局 Attention（InternViT）
-
-InternVL 系列使用 InternViT-6B（448px）+ 标准 full attention。  
-优点：特征质量高；缺点：高分辨率时 O(n²) 代价大。
-
-### 2.2 Window Attention ViT（Qwen2.5-VL）
-
-**设计**：大部分 ViT 层使用局部 window attention，少数层保留全局 attention。
-
-```
-局部窗口层：每个 patch 只与同一窗口内的 patch 交互 → O(n)
-全局注意力层：保留跨区域感知能力（稀疏，少量层）
-```
-
-**效果**：计算复杂度从 O(n²) 降至近 O(n)，对长视频/高分辨率图像尤其关键。
-
-### 2.3 V2PE（Variable Visual Position Encoding，InternVL3）
-
-**问题**：传统 RoPE 对视觉 token 使用与文本相同的均匀 +1 位置增量，高分辨率图像会产生极大的位置 index，超出 LLM 有效处理范围。
-
-**V2PE 设计**：对视觉 token 使用更小、灵活的位置增量（可配置）：
-
-```
-文本 token:   pos_i = pos_{i-1} + 1
-视觉 token:   pos_i = pos_{i-1} + δ,  δ << 1（如 1/4 或 1/8）
-```
-
-**效果**：相同视觉内容占用更小的位置空间，允许在同一上下文窗口内处理更多图像。
-
-### 2.4 2D-RoPE 与 MRoPE（Qwen2.5-VL）
-
-**2D-RoPE**：在 ViT 中将位置编码扩展为二维（行、列），原生感知图像空间结构，替代一维展平后的位置编码。
-
-**MRoPE**（Multimodal RoPE）：在视频时序维度添加独立的旋转位置编码，支持秒级时间戳定位。
+The O(n²) complexity of LLM attention makes long visual sequences extremely costly, making this the core target for efficiency optimization.
 
 ---
 
-## 三、视觉 Token 压缩策略
+## 2. Visual Encoder Design
 
-### 3.1 MLP Merger（Qwen2.5-VL 的做法）
+### 2.1 Standard ViT + Global Attention (InternViT)
 
-**设计**：将空间相邻的 patch 分组（如 2×2），拼接后通过两层 MLP 投影到 LLM embedding 维度。
+The InternVL series uses InternViT-6B (448px) + standard full attention.
+Pros: high feature quality. Cons: O(n²) cost is significant at high resolution.
+
+### 2.2 Window Attention ViT (Qwen2.5-VL)
+
+**Design**: Most ViT layers use local window attention, with a few layers retaining global attention.
 
 ```
-原始 patch: [p1, p2, p3, p4]  (2×2 邻域)
+Local window layers: each patch only interacts with patches within the same window → O(n)
+Global attention layers: preserve cross-region perception capability (sparse, few layers)
+```
+
+**Effect**: Computational complexity drops from O(n²) to approximately O(n), which is especially critical for long videos and high-resolution images.
+
+### 2.3 V2PE (Variable Visual Position Encoding, InternVL3)
+
+**Problem**: Traditional RoPE uses the same uniform +1 position increment for visual tokens as for text tokens. High-resolution images produce extremely large position indices that exceed the LLM's effective processing range.
+
+**V2PE Design**: Uses smaller, flexible position increments (configurable) for visual tokens:
+
+```
+Text tokens:    pos_i = pos_{i-1} + 1
+Visual tokens:  pos_i = pos_{i-1} + δ,  δ << 1 (e.g., 1/4 or 1/8)
+```
+
+**Effect**: The same visual content occupies a smaller positional space, allowing more images to be processed within the same context window.
+
+### 2.4 2D-RoPE and MRoPE (Qwen2.5-VL)
+
+**2D-RoPE**: Extends positional encoding in the ViT to two dimensions (row, column), natively perceiving the spatial structure of images, replacing positional encoding after 1D flattening.
+
+**MRoPE** (Multimodal RoPE): Adds an independent rotary positional encoding along the temporal dimension for video, supporting second-level timestamp localization.
+
+---
+
+## 3. Visual Token Compression Strategies
+
+### 3.1 MLP Merger (Qwen2.5-VL Approach)
+
+**Design**: Groups spatially adjacent patches (e.g., 2×2), concatenates them, and projects through a two-layer MLP into the LLM embedding dimension.
+
+```
+Original patches: [p1, p2, p3, p4]  (2×2 neighborhood)
 → concat: [p1 ‖ p2 ‖ p3 ‖ p4]
-→ MLP: → 1 个 token（压缩 4:1）
+→ MLP: → 1 token (4:1 compression)
 ```
 
-**特点**：保留空间关系（邻域内 patch 聚合），无信息损失（非选择性丢弃），计算轻量。
+**Characteristics**: Preserves spatial relationships (neighborhood patch aggregation), no information loss (non-selective discarding), computationally lightweight.
 
-### 3.2 Visual Resolution Router（ViR，InternVL3.5）
+### 3.2 Visual Resolution Router (ViR, InternVL3.5)
 
-**设计**：基于每个 patch 的语义复杂度（semantic richness）动态路由至不同压缩率。
-
-```
-高语义密度 patch（如文字、细节）→ 保留更多 token（256 tokens/patch group）
-低语义密度 patch（如背景、天空）→ 大力压缩（64 tokens/patch group）
-```
-
-**实现**：轻量路由器模块（Router Network），输入 patch 特征，输出压缩率 choice。
-
-**效果**：整体视觉 token 数减少最多 50%，性能几乎无损（通过 ViCO 对齐保证）。
-
-**ViCO（Visual Consistency Learning）**：额外训练阶段，强制模型在不同压缩率下产生一致响应，使模型"知道"自己看到的是压缩版。
-
-### 3.3 Dynamic-LLaVA（ICLR 2025）
-
-**设计**：动态视觉-语言上下文稀疏化（Dynamic Vision-Language Context Sparsification）。
+**Design**: Dynamically routes each patch to different compression rates based on its semantic richness.
 
 ```
-预测每个视觉 token 对当前问题的重要性分数
-→ 低重要性 token 在 LLM 层间逐步丢弃
-→ 计算量随问题难度和图像内容动态变化
+High semantic density patches (e.g., text, fine details) → retain more tokens (256 tokens/patch group)
+Low semantic density patches (e.g., background, sky) → aggressive compression (64 tokens/patch group)
 ```
 
-**与 ViR 的区别**：ViR 在视觉编码阶段压缩；Dynamic-LLaVA 在 LLM 前向传播过程中动态稀疏化。
+**Implementation**: A lightweight router module (Router Network) takes patch features as input and outputs a compression rate choice.
 
-### 3.4 LaViT：动态视觉 Tokenization
+**Effect**: Overall visual token count reduced by up to 50%, with nearly no performance loss (ensured through ViCO alignment).
 
-**设计**：基于内容复杂度动态决定每张图像的 token 数量（selector + merger 模块）。
+**ViCO (Visual Consistency Learning)**: An additional training stage that forces the model to produce consistent responses across different compression rates, making the model "aware" that it is seeing a compressed version.
+
+### 3.3 Dynamic-LLaVA (ICLR 2025)
+
+**Design**: Dynamic Vision-Language Context Sparsification.
 
 ```
-复杂区域（人脸、文字、边缘）→ 更多 token
-简单区域（背景、纯色）→ 合并为少量 token
+Predict the importance score of each visual token for the current question
+→ Low-importance tokens are progressively dropped across LLM layers
+→ Computation varies dynamically with question difficulty and image content
 ```
 
-**特点**：token 数量自适应，而非固定压缩比。
+**Difference from ViR**: ViR compresses at the visual encoding stage; Dynamic-LLaVA dynamically sparsifies during LLM forward propagation.
+
+### 3.4 LaViT: Dynamic Visual Tokenization
+
+**Design**: Dynamically determines the number of tokens per image based on content complexity (selector + merger modules).
+
+```
+Complex regions (faces, text, edges) → more tokens
+Simple regions (background, solid colors) → merged into fewer tokens
+```
+
+**Characteristics**: Adaptive token count rather than a fixed compression ratio.
 
 ---
 
-## 四、KV Cache 压缩（推理阶段）
+## 4. KV Cache Compression (Inference Stage)
 
-关键论文来自 xlite-dev/Awesome-LLM-Inference：
+Key papers from xlite-dev/Awesome-LLM-Inference:
 
 ### 4.1 DynamicKV
 
-任务感知的自适应 KV cache 压缩，根据任务类型（生成 vs 检索）调整压缩策略。
+Task-aware adaptive KV cache compression that adjusts the compression strategy based on task type (generation vs. retrieval).
 
 ### 4.2 LOOK-M
 
-Look-Once Optimization：专为多模态长上下文推理设计，对视觉 token 的 KV cache 做一次性优化后复用。
+Look-Once Optimization: Designed specifically for multimodal long-context inference; performs a one-time optimization of the KV cache for visual tokens and then reuses it.
 
-### 4.3 MInference（Microsoft）
+### 4.3 MInference (Microsoft)
 
-动态稀疏注意力加速 pre-filling 阶段，对长上下文 LLM/VLM 效果显著（无需 fine-tuning）。
+Dynamic sparse attention to accelerate the pre-filling stage, with significant effects on long-context LLM/VLM (no fine-tuning required).
 
-### 4.4 Inference-Time Hyper-Scaling（NVIDIA）
+### 4.4 Inference-Time Hyper-Scaling (NVIDIA)
 
-将 KV cache 压缩与 test-time scaling 结合：在有限内存下实现更大的 Best-of-N 采样规模。
-
----
-
-## 五、DvD（Decoupled Vision-Language Deployment，InternVL3.5）
-
-**设计**：ViT 和 LLM 分置于不同 GPU。
-
-```
-GPU-0: InternViT（视觉编码）
-GPU-1..n: Qwen LLM（语言生成）
-
-通信：编码完成的视觉 token 通过 GPU 间通信传至 LLM
-好处：两者计算并行，GPU 利用率最大化
-```
-
-**与 ViR 组合**：DvD + ViR 实现 4.05× 推理加速（vs InternVL3）。
+Combines KV cache compression with test-time scaling: achieves larger Best-of-N sampling scales under limited memory.
 
 ---
 
-## 六、效率-性能 Trade-off 综合对比
+## 5. DvD (Decoupled Vision-Language Deployment, InternVL3.5)
 
-| 方法 | 压缩时机 | 压缩率 | 自适应性 | 代表工作 |
+**Design**: The ViT and LLM are placed on separate GPUs.
+
+```
+GPU-0: InternViT (visual encoding)
+GPU-1..n: Qwen LLM (language generation)
+
+Communication: Encoded visual tokens are transmitted to the LLM via inter-GPU communication
+Benefit: Both computations run in parallel, maximizing GPU utilization
+```
+
+**Combined with ViR**: DvD + ViR achieves 4.05× inference speedup (vs. InternVL3).
+
+---
+
+## 6. Efficiency-Performance Trade-off Comparison
+
+| Method | Compression Stage | Compression Ratio | Adaptive | Representative Work |
 |---|---|---|---|---|
-| MLP Merger | 视觉编码后 | 固定 4:1 | 否 | Qwen2.5-VL |
-| ViR | 视觉编码后 | 动态 4:1~16:1 | 是（按 patch） | InternVL3.5 |
-| Dynamic-LLaVA | LLM 层间 | 动态 | 是（按问题） | ICLR 2025 |
-| LaViT | 视觉 tokenization | 动态 | 是（按内容） | 独立工作 |
-| KV Cache | 推理时 | 动态 | 是（按 layer） | MInference 等 |
+| MLP Merger | After visual encoding | Fixed 4:1 | No | Qwen2.5-VL |
+| ViR | After visual encoding | Dynamic 4:1–16:1 | Yes (per patch) | InternVL3.5 |
+| Dynamic-LLaVA | Between LLM layers | Dynamic | Yes (per question) | ICLR 2025 |
+| LaViT | Visual tokenization | Dynamic | Yes (per content) | Standalone work |
+| KV Cache | Inference time | Dynamic | Yes (per layer) | MInference, etc. |
 
 ---
 
-## 七、开放问题
+## 7. Open Questions
 
-1. **感知质量与 token 数量的 Pareto 最优**：对于哪类任务，多少 token 是充分的？目前缺乏系统性研究。
-2. **压缩对 OCR/细粒度文档理解的影响**：文字区域高度依赖 token 精度，过度压缩会严重损伤 OCR 性能。
-3. **跨分辨率一致性**：ViCO 是当前解法，但其泛化性在 OOD 分辨率上有待验证。
+1. **Pareto optimality between perceptual quality and token count**: For which types of tasks, how many tokens are sufficient? Systematic studies are currently lacking.
+2. **Impact of compression on OCR / fine-grained document understanding**: Text regions are highly dependent on token precision; excessive compression can severely damage OCR performance.
+3. **Cross-resolution consistency**: ViCO is the current solution, but its generalization to OOD resolutions remains to be validated.
 
 ---
 

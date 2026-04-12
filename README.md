@@ -1,82 +1,82 @@
 # Awesome VLM Research — Personal Knowledge Base
 
-> 基于 2025–2026 年顶会论文 + 技术报告 + GitHub Awesome 库的系统性整理。  
-> 持续更新，覆盖 **模型格局 / 训练范式 / 推理增强 / 视觉编码效率 / 统一生成-理解 / Embodied AI**。
+> A systematic compilation based on top-venue papers (2025-2026), technical reports, and GitHub Awesome lists.  
+> Continuously updated, covering **Model Landscape / Training Paradigms / Reasoning Enhancement / Visual Encoding Efficiency / Unified Generation-Understanding / Embodied AI**.
 
 ---
 
-## 📁 目录结构
+## Directory Structure
 
 ```
-awesome-vlm-research/
-├── README.md                   ← 本文件：导航总览
+awesome-vision-language-model/
+├── README.md                   ← This file: navigation overview
 ├── models/
-│   ├── internvl.md             ← InternVL3 / InternVL3.5 深度分析
-│   ├── qwen_vl.md              ← Qwen2.5-VL / Qwen3-VL 深度分析
-│   └── unified_models.md       ← 统一理解-生成模型（Janus, Show-o, Emu3...）
+│   ├── internvl.md             ← InternVL3 / InternVL3.5 deep dive
+│   ├── qwen_vl.md              ← Qwen2.5-VL / Qwen3-VL deep dive
+│   └── unified_models.md       ← Unified understanding-generation models (Janus, Show-o, Emu3...)
 ├── topics/
-│   ├── post_training.md        ← Post-training 技术路线（SFT→MPO→RLVR）
-│   ├── reasoning.md            ← 多模态推理（MCoT, RLVR, TTS）
-│   ├── visual_encoding.md      ← 视觉编码与 Token 压缩
-│   ├── hallucination.md        ← 幻觉与奖励模型
+│   ├── post_training.md        ← Post-training techniques (SFT → MPO → RLVR)
+│   ├── reasoning.md            ← Multimodal reasoning (MCoT, RLVR, TTS)
+│   ├── visual_encoding.md      ← Visual encoding & token compression
+│   ├── hallucination.md        ← Hallucination & reward models
 │   └── embodied.md             ← Embodied VLM / VLA
 ├── benchmarks/
-│   └── leaderboard.md          ← 关键 benchmark 与当前 SOTA 数字
+│   └── leaderboard.md          ← Key benchmarks & current SOTA numbers
 ├── reading_notes/
-│   └── template.md             ← 论文阅读笔记模板
+│   └── template.md             ← Paper reading notes template
 ├── scripts/
-│   └── fetch_paper.sh          ← 从 arXiv 快速抓取摘要
-└── awesome_lists.md            ← 所有 Awesome 库索引
+│   └── fetch_paper.sh          ← Quick arXiv abstract fetcher
+└── awesome_lists.md            ← Index of all Awesome lists
 ```
 
 ---
 
-## 🔭 快速导航
+## Quick Navigation
 
-### 想了解…
+### Looking for...
 
-| 问题 | 去哪读 |
+| Question | Where to Read |
 |---|---|
-| 当前开源 SOTA 是谁，差距多少？ | [`benchmarks/leaderboard.md`](benchmarks/leaderboard.md) |
-| InternVL3 和 Qwen2.5-VL 架构差异 | [`models/internvl.md`](models/internvl.md) + [`models/qwen_vl.md`](models/qwen_vl.md) |
-| RLVR 怎么用在 VLM 上，有什么坑 | [`topics/post_training.md`](topics/post_training.md) |
-| 多模态推理 / MCoT 的方法分类 | [`topics/reasoning.md`](topics/reasoning.md) |
-| 视觉 token 怎么压缩，代价是什么 | [`topics/visual_encoding.md`](topics/visual_encoding.md) |
-| 统一生成-理解架构哪家强 | [`models/unified_models.md`](models/unified_models.md) |
-| VLM 用于机器人 / 具身 AI | [`topics/embodied.md`](topics/embodied.md) |
-| 幻觉问题的根源与缓解 | [`topics/hallucination.md`](topics/hallucination.md) |
+| Who is the current open-source SOTA and by how much? | [`benchmarks/leaderboard.md`](benchmarks/leaderboard.md) |
+| Architectural differences between InternVL3 and Qwen2.5-VL | [`models/internvl.md`](models/internvl.md) + [`models/qwen_vl.md`](models/qwen_vl.md) |
+| How RLVR is applied to VLMs and its pitfalls | [`topics/post_training.md`](topics/post_training.md) |
+| Taxonomy of multimodal reasoning / MCoT methods | [`topics/reasoning.md`](topics/reasoning.md) |
+| How to compress visual tokens and the trade-offs | [`topics/visual_encoding.md`](topics/visual_encoding.md) |
+| Which unified generation-understanding architecture is best | [`models/unified_models.md`](models/unified_models.md) |
+| VLM for robotics / Embodied AI | [`topics/embodied.md`](topics/embodied.md) |
+| Root causes and mitigation of hallucination | [`topics/hallucination.md`](topics/hallucination.md) |
 
 ---
 
-## 🗂 数据来源（Awesome 库）
+## Data Sources (Awesome Lists)
 
-详见 [`awesome_lists.md`](awesome_lists.md)。主要来源：
+See [`awesome_lists.md`](awesome_lists.md) for details. Primary sources:
 
-| 库 | Stars | 侧重 |
+| Repository | Stars | Focus |
 |---|---|---|
-| [BradyFU/Awesome-Multimodal-Large-Language-Models](https://github.com/BradyFU/Awesome-Multimodal-Large-Language-Models) | 17.3k | 通用 MLLM，最全 |
-| [showlab/Awesome-Unified-Multimodal-Models](https://github.com/showlab/Awesome-Unified-Multimodal-Models) | 807 | 统一生成-理解 |
-| [AIDC-AI/Awesome-Unified-Multimodal-Models](https://github.com/AIDC-AI/Awesome-Unified-Multimodal-Models) | - | Alibaba 维护，附 survey |
-| [yaotingwangofficial/Awesome-MCoT](https://github.com/yaotingwangofficial/Awesome-MCoT) | 977 | 多模态 CoT / RLVR |
-| [xlite-dev/Awesome-LLM-Inference](https://github.com/xlite-dev/Awesome-LLM-Inference) | - | 推理效率 / KV cache |
+| [BradyFU/Awesome-Multimodal-Large-Language-Models](https://github.com/BradyFU/Awesome-Multimodal-Large-Language-Models) | 17.3k | General MLLM, most comprehensive |
+| [showlab/Awesome-Unified-Multimodal-Models](https://github.com/showlab/Awesome-Unified-Multimodal-Models) | 807 | Unified generation-understanding |
+| [AIDC-AI/Awesome-Unified-Multimodal-Models](https://github.com/AIDC-AI/Awesome-Unified-Multimodal-Models) | - | Maintained by Alibaba, includes survey |
+| [yaotingwangofficial/Awesome-MCoT](https://github.com/yaotingwangofficial/Awesome-MCoT) | 977 | Multimodal CoT / RLVR |
+| [xlite-dev/Awesome-LLM-Inference](https://github.com/xlite-dev/Awesome-LLM-Inference) | - | Inference efficiency / KV cache |
 | [jonyzhang2023/awesome-embodied-vla-va-vln](https://github.com/jonyzhang2023/awesome-embodied-vla-va-vln) | - | VLA / Embodied AI |
-| [gokayfem/awesome-vlm-architectures](https://github.com/gokayfem/awesome-vlm-architectures) | - | VLM 架构图谱 |
+| [gokayfem/awesome-vlm-architectures](https://github.com/gokayfem/awesome-vlm-architectures) | - | VLM architecture taxonomy |
 
 ---
 
-## 📌 关键结论（执行摘要）
+## Key Takeaways (Executive Summary)
 
-1. **预训练范式转变**：VLM 正在从"文本 LLM + 视觉 adapter"迁移到"native multimodal pre-training"（代表：InternVL3）。
+1. **Pre-training paradigm shift**: VLMs are transitioning from "text LLM + vision adapter" to "native multimodal pre-training" (exemplified by InternVL3).
 
-2. **Post-training 标准流程**：`SFT → MPO/DPO → RLVR`，Cascade RL（InternVL3.5）是当前最完整的工业实践。
+2. **Standard post-training pipeline**: `SFT → MPO/DPO → RLVR`. Cascade RL (InternVL3.5) represents the most complete industrial practice to date.
 
-3. **RLVR 的根本缺陷**：只验证最终文字答案，忽略上游视觉感知正确性。PEARL 是当前最直接的解法。
+3. **Fundamental limitation of RLVR**: It only verifies the final textual answer while ignoring the correctness of upstream visual perception. PEARL is currently the most direct solution.
 
-4. **视觉 Token 效率**：ViR（动态路由压缩）+ DvD（ViT/LLM 分置 GPU）是 InternVL3.5-Flash 的效率基础；Qwen2.5-VL 的 Window Attention 将 ViT 复杂度从 O(n²) 降至 O(n)。
+4. **Visual token efficiency**: ViR (dynamic routing compression) + DvD (ViT/LLM split across GPUs) form the efficiency foundation of InternVL3.5-Flash; Qwen2.5-VL's Window Attention reduces ViT complexity from O(n^2) to O(n).
 
-5. **统一模型核心矛盾**：理解需要高维语义编码，生成需要低级离散 token；Janus 系列通过解耦双路径解决，Emu3/BLIP3-o 用纯 AR 统一处理。
+5. **Core tension in unified models**: Understanding requires high-dimensional semantic encoding, while generation requires low-level discrete tokens. The Janus series resolves this via decoupled dual pathways; Emu3/BLIP3-o unify processing through pure AR.
 
-6. **三个结构性上限**：基础视觉感知（BABYVISION 44.4% 人机差距）、奖励模型精度（GPT-4o 仅 65.4%）、具身控制中视觉编码器的领域差距。
+6. **Three structural ceilings**: Basic visual perception (BABYVISION shows 44.4% human-machine gap), reward model accuracy (GPT-4o achieves only 65.4%), and domain gap of visual encoders in embodied control.
 
 ---
 

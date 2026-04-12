@@ -1,106 +1,106 @@
-# Qwen-VL 系列深度分析
+# Qwen-VL Series In-Depth Analysis
 
-> 覆盖 Qwen2.5-VL（arXiv:2502.13923）及 Qwen3-VL（arXiv:2511.21631）。  
-> 最广泛被用作下游研究基础模型的开源 VLM 系列。
+> Covers Qwen2.5-VL (arXiv:2502.13923) and Qwen3-VL (arXiv:2511.21631).  
+> The most widely adopted open-source VLM series as a foundation model for downstream research.
 
 ---
 
-## 一、Qwen2.5-VL
+## I. Qwen2.5-VL
 
-### 架构总览
+### Architecture Overview
 
 ```
-Image/Video → [Native Dynamic-Resolution ViT] → [MLP Merger] → Qwen2.5 LLM → Output
-                   ↑                                  ↑
-            Window Attention                  空间相邻 patch 分组压缩
-            + 2D-RoPE
-            + MRoPE（视频时间维度）
+Image/Video -> [Native Dynamic-Resolution ViT] -> [MLP Merger] -> Qwen2.5 LLM -> Output
+                   |                                  |
+            Window Attention                  Spatially adjacent patch
+            + 2D-RoPE                         grouping & compression
+            + MRoPE (video temporal dim)
 ```
 
-### 核心架构创新
+### Core Architecture Innovations
 
-#### 1. Native Dynamic-Resolution ViT（从零训练）
+#### 1. Native Dynamic-Resolution ViT (Trained from Scratch)
 
-**与 InternVL 的关键区别**：InternVL 使用预训练 InternViT；Qwen2.5-VL 的 ViT 从零训练，专为动态分辨率设计。
+**Key Difference from InternVL**: InternVL uses a pre-trained InternViT; Qwen2.5-VL's ViT is trained from scratch, purpose-built for dynamic resolution.
 
-**设计细节**：
-- 图像 resize 为 28 的倍数，stride=14 生成 patches
-- 支持任意宽高比，无需归一化或 padding
-- 视频支持动态 FPS 采样（dynamic FPS sampling），将动态分辨率扩展至时序维度
+**Design Details**:
+- Images are resized to multiples of 28, with stride=14 to generate patches
+- Supports arbitrary aspect ratios without normalization or padding
+- Videos support dynamic FPS sampling, extending dynamic resolution to the temporal dimension
 
-#### 2. Window Attention（效率核心）
+#### 2. Window Attention (Efficiency Core)
 
-| 注意力类型 | 复杂度 | Qwen2.5-VL |
+| Attention Type | Complexity | Qwen2.5-VL |
 |---|---|---|
-| Full Attention（Qwen2-VL） | O(n²) | ✗ |
-| Window + Full 混合 | O(n) | ✓ |
+| Full Attention (Qwen2-VL) | O(n^2) | No |
+| Window + Full Hybrid | O(n) | Yes |
 
-**实现**：大部分层使用局部 window attention；少数层仍使用全局 full attention 保持跨区域感知。计算代价从二次降为线性，对高分辨率图像和长视频尤其关键。
+**Implementation**: Most layers use local window attention; a few layers still use global full attention to maintain cross-region perception. Computational cost drops from quadratic to linear, which is especially critical for high-resolution images and long videos.
 
-#### 3. 2D-RoPE 与 MRoPE（Multimodal RoPE）
+#### 3. 2D-RoPE and MRoPE (Multimodal RoPE)
 
-- **2D-RoPE**：在 ViT 中为视觉 patch 赋予二维位置编码，原生感知图像空间结构
-- **MRoPE**：为视频帧添加时间维度的旋转位置编码，支持小时级视频的秒级事件定位，无需传统时间归一化
+- **2D-RoPE**: Assigns two-dimensional positional encoding to visual patches in the ViT, natively perceiving image spatial structure
+- **MRoPE**: Adds temporal-dimension rotary position encoding for video frames, supporting second-level event localization in hour-long videos without traditional temporal normalization
 
 #### 4. MLP-based Vision-Language Merger
 
-**问题**：ViT 产生的 patch 序列极长，直接输入 LLM 代价过高。
+**Problem**: The patch sequence produced by ViT is extremely long; feeding it directly into the LLM is prohibitively expensive.
 
-**设计**：将空间相邻的 patch 分组，拼接后通过两层 MLP 投影到 LLM embedding 维度。这是一种无损的局部压缩（保留空间关系），比 Q-Former 等方案更简单有效。
+**Design**: Groups spatially adjacent patches, concatenates them, and projects through a two-layer MLP into the LLM embedding dimension. This is a lossless local compression (preserving spatial relationships), simpler and more effective than approaches like Q-Former.
 
-### 能力特性
+### Capability Features
 
-| 能力 | 实现机制 |
+| Capability | Implementation Mechanism |
 |---|---|
-| 高分辨率图像理解 | Native dynamic-resolution ViT |
-| 小时级视频理解 | Dynamic FPS + MRoPE |
-| 文档/表格/图表理解 | 细粒度感知预训练 |
-| 电脑操控（GUI Agent） | 坐标理解 + 精细视觉定位 |
-| 数学推理 | Qwen2.5 LLM 底座 |
+| High-resolution image understanding | Native dynamic-resolution ViT |
+| Hour-long video understanding | Dynamic FPS + MRoPE |
+| Document/table/chart understanding | Fine-grained perception pre-training (细粒度感知预训练) |
+| Computer operation (GUI Agent) | Coordinate understanding + fine-grained visual grounding |
+| Mathematical reasoning | Qwen2.5 LLM backbone |
 
-### 规模配置
+### Scale Configurations
 
-| 规模 | 参数量 | 定位 |
+| Scale | Parameters | Positioning |
 |---|---|---|
-| Qwen2.5-VL-3B | 3B | 边缘部署 / 资源受限场景 |
-| Qwen2.5-VL-7B | 7B | 研究常用基线 |
-| Qwen2.5-VL-32B | 32B | 强力开源模型 |
-| Qwen2.5-VL-72B | 72B | 旗舰，MMMU 70.2 |
+| Qwen2.5-VL-3B | 3B | Edge deployment / resource-constrained scenarios |
+| Qwen2.5-VL-7B | 7B | Commonly used research baseline |
+| Qwen2.5-VL-32B | 32B | Strong open-source model |
+| Qwen2.5-VL-72B | 72B | Flagship, MMMU 70.2 |
 
-### 性能
+### Performance
 
-| Benchmark | Qwen2.5-VL-72B | 说明 |
+| Benchmark | Qwen2.5-VL-72B | Notes |
 |---|---|---|
-| MMMU | 70.2 | 开源中游 |
-| MathVista | 74.8 | 强数学推理 |
-| MMStar | 70.8 | 综合感知 |
+| MMMU | 70.2 | Mid-tier among open-source |
+| MathVista | 74.8 | Strong math reasoning |
+| MMStar | 70.8 | Comprehensive perception |
 
-### 为什么 Qwen2.5-VL 成为"基础模型"
+### Why Qwen2.5-VL Became the "Foundation Model"
 
-大量后续工作以 Qwen2.5-VL 为骨干的原因：
-1. 全系列权重开源，Apache 2.0
-2. Qwen2.5 LLM 底座语言能力强，RLVR 易于在其上收敛
-3. 动态分辨率原生支持，适合需要高分辨率输入的下游任务
-4. 3B/7B 小模型性能超越同规模竞品，适合资源受限研究
+Reasons why a large number of follow-up works adopt Qwen2.5-VL as their backbone:
+1. Full model weights are open-source under Apache 2.0
+2. The Qwen2.5 LLM backbone has strong language capability, making RLVR easy to converge on top of it
+3. Native dynamic resolution support, well-suited for downstream tasks requiring high-resolution input
+4. The 3B/7B small models outperform competitors at the same scale, suitable for resource-constrained research
 
 ---
 
-## 二、Qwen3-VL
+## II. Qwen3-VL
 
-**发布**：arXiv:2511.21631，2025年11月
+**Release**: arXiv:2511.21631, November 2025
 
-### 相对 Qwen2.5-VL 的提升
+### Improvements over Qwen2.5-VL
 
-- 更强的推理能力（基于 Qwen3 LLM 底座，36T tokens 预训练）
-- Hybrid thinking mode：`/think`（长推理链）与 `/no_think`（直接回答）可切换
-- 支持 119 种语言
-- 生成能力增强
+- Stronger reasoning capability (based on the Qwen3 LLM backbone, pre-trained on 36T tokens)
+- Hybrid thinking mode: `/think` (long reasoning chain) and `/no_think` (direct answer) are switchable
+- Supports 119 languages
+- Enhanced generation capabilities
 
-**注意**：Qwen3-VL 的完整技术报告细节在 arXiv:2511.21631，需进一步阅读。
+**Note**: Full technical report details for Qwen3-VL are in arXiv:2511.21631; further reading is recommended.
 
 ---
 
-## 三、关键引用
+## III. Key Citations
 
 ```bibtex
 @article{bai2025qwen2vl,
@@ -120,19 +120,19 @@ Image/Video → [Native Dynamic-Resolution ViT] → [MLP Merger] → Qwen2.5 LLM
 
 ---
 
-## 四、与 InternVL3 的架构对比
+## IV. Architecture Comparison with InternVL3
 
-| 维度 | Qwen2.5-VL | InternVL3 |
+| Dimension | Qwen2.5-VL | InternVL3 |
 |---|---|---|
-| ViT 来源 | 从零训练 | InternViT 预训练 |
-| 注意力策略 | Window + Full 混合 | 标准 Full Attention |
-| 位置编码 | 2D-RoPE + MRoPE | V2PE（小增量） |
-| 视觉压缩 | MLP merger（局部分组） | MLP projector |
-| 视频支持 | 原生（Dynamic FPS） | 支持但非核心设计 |
-| 预训练范式 | 两阶段（先文本 LLM） | Native multimodal |
-| 语言底座 | Qwen2.5 | Qwen2.5 |
+| ViT Origin | Trained from scratch (从零训练) | Pre-trained InternViT |
+| Attention Strategy | Window + Full hybrid | Standard Full Attention |
+| Position Encoding | 2D-RoPE + MRoPE | V2PE (small increments) |
+| Visual Compression | MLP merger (local grouping) | MLP projector |
+| Video Support | Native (Dynamic FPS) | Supported but not a core design focus |
+| Pre-training Paradigm | Two-stage (text LLM first) | Native multimodal |
+| Language Backbone | Qwen2.5 | Qwen2.5 |
 
-**结论**：两者语言底座相同，视觉编码策略是核心差异。Qwen2.5-VL 在效率设计（Window Attention）和时序理解上更完整；InternVL3 在预训练范式上更激进，语言能力保留更好。
+**Conclusion**: Both share the same language backbone; the visual encoding strategy is the core difference. Qwen2.5-VL has a more complete efficiency design (Window Attention) and temporal understanding; InternVL3 adopts a more aggressive pre-training paradigm with better language capability preservation.
 
 ---
 
