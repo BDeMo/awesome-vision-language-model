@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//d/workspace/**)",
+      "Bash(mv awesome-vlm-research:*)"
+    ]
+  }
+}
