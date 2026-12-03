@@ -123,6 +123,11 @@
   - UniVLA (2025)
 - **Recommended use**: Robotic manipulation, navigation, and embodied reasoning
 
+### fendouai/awesome-embodied-ai
+- **URL**: https://github.com/fendouai/awesome-embodied-ai
+- **Focus**: Embodied AI resources, including VLA models, simulation tools, robot datasets, and benchmarks
+- **Recommended use**: Finding datasets and simulation environments alongside the VLA paper list
+
 ---
 
 ## VLM Architecture Taxonomy
